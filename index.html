@@ -611,7 +611,9 @@ dialog[open] { animation: rise .3s ease-out; }
     goal: 600,                            // dollars to fully warm the tent
     appealStart: '2026-12-19T00:00:00Z',  // only donations from this moment count
     refreshMs: 60000,                     // how often to check Chuffed in the background
-    videoUrl: ''                          // Mohammed's video, e.g. 'mohammed.mp4' (leave empty to hide the bubble)
+    videoUrl: 'mohammed.mp4',             // Mohammed's full video message (leave empty to hide the bubble)
+    videoFace: 'mohammed-face.mp4',       // small muted face clip that loops inside the bubble
+    videoPoster: 'mohammed-poster.jpg'
   };
   /* ========================================== */
   const $ = id => document.getElementById(id);
@@ -1131,11 +1133,14 @@ dialog[open] { animation: rise .3s ease-out; }
     $('moBubble').hidden = false;
     // The bubble shows the video itself, muted and looping, like a live face.
     const face = document.createElement('video');
-    face.src = CONFIG.videoUrl; face.muted = true; face.loop = true; face.playsInline = true; face.preload = 'metadata';
-    face.setAttribute('aria-hidden', 'true');
-    face.addEventListener('loadedmetadata', () => { const s = Math.round(face.duration); if (s) $('moLen').textContent = `${s} second message`; });
+    face.src = CONFIG.videoFace || CONFIG.videoUrl; face.muted = true; face.loop = true; face.playsInline = true; face.autoplay = !reduce.matches;
+    face.preload = CONFIG.videoFace ? 'auto' : 'metadata';
+    face.setAttribute('muted', ''); face.setAttribute('playsinline', ''); face.setAttribute('aria-hidden', 'true');
     const svg = $('moFace').querySelector('svg'); svg.replaceWith(face);
     if (!reduce.matches) face.play().catch(() => {});
+    if (CONFIG.videoPoster) vid.poster = CONFIG.videoPoster;
+    const probe = document.createElement('video'); probe.preload = 'metadata'; probe.src = CONFIG.videoUrl;
+    probe.addEventListener('loadedmetadata', () => { const s = Math.round(probe.duration); if (s) $('moLen').textContent = `${s} second message`; });
   }
   $('moBubble').addEventListener('click', () => {
     if (CONFIG.videoUrl) { if (!vid.src) vid.src = CONFIG.videoUrl; vid.hidden = false; $('vEmpty').hidden = true; }
