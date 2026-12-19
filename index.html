@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Give to the winter appeal and watch the tent warm up as donations come in.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Warm a Tent</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 60 / 30 / 10. White page (60), one deep-blue winter-night band holding the live tent + thermometer (30), ember orange only where warmth or action lives (10). Single committed look. */
+:root {
+  --snow: #ffffff;
+  --paper: #f5f8fc;
+  --ice: #dfe9f6;
+  --night: #0b1f3a;
+  --blue: #143a6b;
+  --blue-mid: #2a5ea3;
+  --frost: #8fb6e8;
+  --ember: #ff8a3d;
+  --ember-text: #b84a0e;
+  --ink: #0b1f3a;
+  --muted: #4b5f7a;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--snow); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+.gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+
+/* Top bar */
+.top { background: var(--snow); border-bottom: 1px solid var(--ice); }
+.top .inner { display: flex; justify-content: space-between; align-items: center; padding-block: 14px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: 19px; color: var(--night); }
+.brand svg { width: 28px; height: 24px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 999px; padding: 14px 26px; font-weight: 700; font-size: 17px; text-decoration: none;
+  background: var(--ember); color: var(--night); transition: transform .15s, box-shadow .2s;
+  box-shadow: 0 6px 20px -6px rgba(255, 138, 61, .7);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 10px 26px -6px rgba(255, 138, 61, .85); }
+.btn:active { transform: translateY(0); }
+.btn.sm { padding: 10px 20px; font-size: 15px; }
+.btn.ghost { background: transparent; color: var(--blue); box-shadow: inset 0 0 0 2px var(--ice); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 2px var(--blue-mid); }
+
+/* Hero band: the 30% blue */
+.hero { background: var(--night); color: var(--snow); }
+.hero .inner { display: grid; gap: 0; padding-block: 40px 0; }
+.hero-copy { display: grid; gap: 14px; max-width: 640px; padding-bottom: 28px; }
+.hero h1 { font-size: clamp(40px, 6.2vw, 74px); line-height: .98; font-weight: 800; }
+.hero-copy p { color: #c9dbf2; font-size: 19px; max-width: 54ch; }
+
+.stage { position: relative; border-radius: 22px 22px 0 0; overflow: hidden; background: var(--blue); isolation: isolate; }
+.stage svg.scene { display: block; width: 100%; height: auto; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Thermometer */
+.stage { --p: 0; }
+.thermo {
+  position: absolute; inset-inline-end: 2.5%; top: 6%; bottom: 6%; width: clamp(150px, 19%, 190px);
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: stretch; gap: 10px;
+  padding: 18px 14px 14px; border-radius: 24px;
+  background: rgba(11,31,58,.5); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(8px);
+  box-shadow: 0 0 calc(var(--p) * 70px) rgba(255,138,61,calc(var(--p) * .5)), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.thermo::before { /* snow cap that melts */
+  content: ""; position: absolute; top: -9px; left: 8%; right: 8%; height: 22px; border-radius: 22px 22px 10px 10px;
+  background: #fff; opacity: calc(1 - var(--p) * 1.25); transform: scaleY(calc(1 - var(--p) * .9)); transform-origin: bottom;
+}
+.readout { text-align: center; font-family: var(--f-display); line-height: 1; }
+.readout b { display: block; font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; transition: color .5s; }
+.readout span { display: block; margin-top: 4px; font-size: 13px; color: #c9dbf2; font-family: var(--f-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.glass { display: grid; grid-template-columns: 1fr 36px 1fr; grid-template-rows: 1fr 54px; column-gap: 10px; min-height: 0; }
+.tube {
+  grid-column: 2; grid-row: 1; position: relative; border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.2) 40%, rgba(255,255,255,.06));
+  border: 2px solid rgba(255,255,255,.6); border-bottom: 0; overflow: hidden;
+}
+.tube::after { content: ""; position: absolute; top: 8px; bottom: 0; inset-inline-start: 6px; width: 5px; border-radius: 3px; background: rgba(255,255,255,.4); z-index: 2; }
+.merc { position: absolute; inset-inline: 6px; bottom: 0; height: 0; border-radius: 12px 12px 0 0; background: var(--frost); }
+.merc::before { /* wobbling surface */
+  content: ""; position: absolute; top: -3px; left: -2px; right: -2px; height: 9px; border-radius: 50%;
+  background: inherit; filter: brightness(1.25); animation: wobble 1.6s ease-in-out infinite;
+}
+@keyframes wobble { 50% { transform: scaleX(.86) translateY(1px); } }
+.bub { position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.75); opacity: 0; }
+.tube.boil .bub { animation: bub 1.1s ease-in infinite; }
+.bub:nth-child(2) { left: 30%; animation-delay: -.3s !important; } .bub:nth-child(3) { left: 60%; animation-delay: -.7s !important; width: 4px; height: 4px; } .bub:nth-child(4) { left: 15%; animation-delay: -.5s !important; }
+@keyframes bub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-140px); opacity: 0; } }
+.frost { position: absolute; inset: 0; z-index: 1; opacity: calc(1 - var(--p) * 1.1); pointer-events: none; background:
+  radial-gradient(circle at 25% 12%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 72% 28%, #fff 0 1.5px, transparent 2.5px),
+  radial-gradient(circle at 38% 48%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 70% 66%, #fff 0 1.5px, transparent 2.5px),
+  radial-gradient(circle at 30% 84%, #fff 0 2px, transparent 3px),
+  linear-gradient(180deg, rgba(225,238,255,.6), rgba(225,238,255,.18)); }
+.bulb { grid-column: 2; grid-row: 2; justify-self: center; width: 62px; height: 62px; margin: -6px -13px 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: rgba(255,255,255,.12); display: grid; place-items: center; position: relative; z-index: 1; }
+.bulb i { width: 46px; height: 46px; border-radius: 50%; background: var(--frost); transition: box-shadow .5s; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.94); } }
+.ticks, .marks { grid-row: 1; position: relative; font-size: 12px; font-weight: 600; color: #c9dbf2; font-variant-numeric: tabular-nums; }
+.ticks { grid-column: 1; }
+.marks { grid-column: 3; }
+.ticks span { position: absolute; inset-inline-end: 0; transform: translateY(50%); white-space: nowrap; }
+.ticks span::after { content: ""; display: inline-block; width: 8px; height: 2px; background: rgba(255,255,255,.55); vertical-align: middle; margin-inline-start: 5px; }
+.marks span { position: absolute; inset-inline-start: 0; transform: translateY(50%) scale(.85); opacity: .4; transition: opacity .4s, transform .4s; width: 24px; height: 24px; }
+.marks span.on { opacity: 1; transform: translateY(50%) scale(1.1); }
+.marks svg { width: 100%; height: 100%; display: block; }
+.t-foot { text-align: center; font-size: 13px; font-weight: 600; color: #ffd2a8; min-height: 1.4em; }
+.wisp { animation: wisp 3s ease-in-out infinite; }
+@keyframes wisp { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-26px); opacity: 0; } }
+
+.toast {
+  position: absolute; left: 50%; top: 18px; transform: translate(-50%, -12px); opacity: 0;
+  background: var(--snow); color: var(--night); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: opacity .35s, transform .35s; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Progress strip under the scene (still blue band) */
+.strip { background: var(--blue); border-radius: 0 0 22px 22px; padding: 22px 26px; display: grid; grid-template-columns: 1fr auto; gap: 18px 28px; align-items: center; margin-bottom: 48px; }
+.bar { grid-column: 1 / -1; height: 12px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--ember); }
+.figs { display: flex; flex-wrap: wrap; gap: 10px 36px; }
+.fig b { display: block; font-family: var(--f-display); font-size: 30px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fig span { font-size: 14px; color: #c9dbf2; }
+
+/* White sections */
+section.block { padding-block: 72px; }
+section.block + section.block { border-top: 1px solid var(--ice); }
+.sec-head { display: grid; gap: 10px; max-width: 620px; margin-bottom: 36px; }
+.sec-head h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; font-weight: 800; color: var(--night); }
+.sec-head p { color: var(--muted); }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
+.steps li { display: grid; gap: 8px; align-content: start; }
+.steps li::before { counter-increment: s; content: counter(s); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--blue); font-family: var(--f-display); font-weight: 800; font-size: 18px; margin-bottom: 6px; }
+.steps h3 { font-size: 21px; font-weight: 700; color: var(--night); }
+.steps p { color: var(--muted); font-size: 16px; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.camp { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 12px; }
+.camp svg { width: 100%; height: auto; display: block; }
+.camp-note { margin-top: 16px; color: var(--muted); font-size: 15px; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; }
+.feed li { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--ice); }
+.feed .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--blue); font-weight: 700; }
+.feed .who { font-weight: 600; }
+.feed .when { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+.feed .amt { font-family: var(--f-display); font-weight: 800; font-size: 20px; color: var(--blue); font-variant-numeric: tabular-nums; }
+.feed li.new { animation: pop .6s ease-out; }
+@keyframes pop { from { background: #fff1e6; } to { background: transparent; } }
+.demo-tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--paper); border: 1px solid var(--ice); border-radius: 999px; padding: 2px 10px; }
+
+.closing { background: var(--paper); }
+.closing .inner { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; padding-block: 48px; }
+.closing h2 { font-size: clamp(26px, 3.4vw, 36px); color: var(--night); max-width: 22ch; }
+
+details.owner { margin-block: 40px 56px; border: 1px solid var(--ice); border-radius: 16px; padding: 18px 22px; background: var(--snow); }
+details.owner summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+.owner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 18px; }
+.owner label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.owner input { font: 500 16px var(--f-body); padding: 11px 14px; border: 1.5px solid var(--ice); border-radius: 10px; color: var(--ink); background: var(--snow); width: 100%; }
+.owner input:focus { border-color: var(--blue-mid); outline: none; }
+.owner .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.owner p { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+/* Donation dialog */
+dialog { border: 0; padding: 0; border-radius: 24px; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); color: var(--ink); background: var(--snow); box-shadow: 0 30px 80px -20px rgba(11,31,58,.6); overflow: auto; }
+dialog::backdrop { background: rgba(11,31,58,.62); backdrop-filter: blur(4px); }
+dialog[open] { animation: rise .3s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.dlg-head { background: var(--night); color: var(--snow); padding: 22px 24px 20px; display: grid; gap: 4px; position: relative; }
+.dlg-head h2 { font-size: 26px; font-weight: 800; }
+.dlg-head p { color: #c9dbf2; font-size: 15px; }
+.x { position: absolute; top: 14px; inset-inline-end: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: var(--snow); font-size: 20px; line-height: 1; }
+.x:hover { background: rgba(255,255,255,.22); }
+.dlg-body { padding: 22px 24px 24px; display: grid; gap: 18px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.chip { border: 2px solid var(--ice); background: var(--snow); border-radius: 14px; padding: 14px 8px; font-family: var(--f-display); font-weight: 800; font-size: 22px; color: var(--night); font-variant-numeric: tabular-nums; }
+.chip:hover { border-color: var(--frost); }
+.chip[aria-pressed="true"] { border-color: var(--blue-mid); background: #eef4fc; box-shadow: inset 0 0 0 1px var(--blue-mid); }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.money { position: relative; }
+.money span { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--muted); }
+.field input[type=number], .field input[type=text] { font: 600 17px var(--f-body); padding: 12px 14px; border: 2px solid var(--ice); border-radius: 12px; width: 100%; color: var(--ink); background: var(--snow); }
+.money input { padding-inline-start: 30px !important; }
+.field input:focus { border-color: var(--blue-mid); outline: none; }
+.impact { display: flex; gap: 12px; align-items: center; background: #fff4ec; border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+.impact .mini { flex: none; width: 46px; height: 46px; }
+.impact b { color: var(--ember-text); }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--blue-mid); }
+.dlg-body .btn { width: 100%; }
+.err { color: #b42318; font-size: 14px; font-weight: 600; }
+.secure { display: grid; gap: 10px; background: var(--paper); border: 1px solid var(--ice); border-radius: 14px; padding: 16px; font-size: 15px; }
+.secure .line { display: flex; justify-content: space-between; }
+.secure .line b { font-family: var(--f-display); font-size: 20px; }
+.fine { font-size: 13px; color: var(--muted); text-align: center; }
+.spinner { width: 22px; height: 22px; border: 3px solid rgba(11,31,58,.25); border-top-color: var(--night); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.thanks { text-align: center; display: grid; gap: 10px; justify-items: center; }
+.thanks svg { width: 120px; height: 96px; }
+.thanks h3 { font-size: 26px; font-weight: 800; color: var(--night); }
+.thanks p { color: var(--muted); }
+.back { background: none; border: 0; color: var(--blue); font-weight: 600; padding: 4px; justify-self: center; text-decoration: underline; text-underline-offset: 3px; }
+dialog.wide { width: min(620px, calc(100vw - 24px)); }
+.pay-note { font-size: 15px; }
+.payframe iframe { display: block; width: 100%; height: min(68vh, 680px); border: 1px solid var(--ice); border-radius: 14px; background: var(--paper); }
+.waiting { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--muted); }
+.sync { margin-block: 28px 48px; font-size: 14px; color: var(--muted); text-align: center; }
+
+@media (max-width: 860px) {
+  .steps, .split { grid-template-columns: 1fr; }
+  .strip { grid-template-columns: 1fr; }
+  .strip .btn { width: 100%; }
+}
+@media (max-width: 560px) {
+  .thermo { width: 96px; top: 4%; bottom: 4%; padding: 12px 8px 10px; gap: 6px; border-radius: 18px; }
+  .ticks, .marks, .t-foot { display: none; }
+  .glass { grid-template-columns: 0 26px 0; grid-template-rows: 1fr 42px; column-gap: 0; }
+  .bulb { width: 44px; height: 44px; margin: -4px -9px 0; }
+  .bulb i { width: 32px; height: 32px; }
+  .readout b { font-size: 26px; }
+  .readout span { font-size: 11px; }
+  .fig b { font-size: 24px; }
+  .stage { border-radius: 16px 16px 0 0; }
+  .strip { border-radius: 0 0 16px 16px; padding: 18px; }
+  .top .brand span { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.star { animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .25; } }
+.puff { animation: puff 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+.puff:nth-child(2) { animation-delay: -1.3s; } .puff:nth-child(3) { animation-delay: -2.6s; }
+@keyframes puff { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(34px,-90px) scale(1.8); opacity: 0; } }
+.flame { animation: flick .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flick { to { transform: scale(1.06, .92); } }
+.flap { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 100% 0; }
+@keyframes sway { 50% { transform: skewX(-3deg); } }
+</style>
+
+<header class="top gutter">
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 28 24" aria-hidden="true"><polygon points="1,23 14,2 27,23" fill="#143a6b"/><polygon points="11,23 14,13 17,23" fill="#ff8a3d"/></svg>
+      <span>Warm a Tent</span>
+    </div>
+    <button class="btn sm" type="button" data-open>Donate</button>
+  </div>
+</header>
+
+<section class="hero gutter" aria-labelledby="heroH">
+  <div class="inner">
+    <div class="hero-copy">
+      <h1 id="heroH">Every gift turns up the heat.</h1>
+      <p>Every $300 raised for the winter appeal warms one tent in the camp. Give any amount and watch this tent warm up the moment your donation goes through.</p>
+    </div>
+
+    <div class="stage">
+      <svg class="scene" viewBox="0 0 900 520" role="img" aria-labelledby="sceneDesc">
+        <desc id="sceneDesc">A tent in a snowy camp at night. As donations come in, the snow melts off the roof, light fills the doorway and the thermometer rises.</desc>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1f3a"/><stop offset=".6" stop-color="#143a6b"/><stop offset="1" stop-color="#2a5ea3"/>
+          </linearGradient>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#dfe9f6" stop-opacity=".55"/><stop offset="1" stop-color="#dfe9f6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="warm" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".85"/><stop offset=".45" stop-color="#ff8a3d" stop-opacity=".3"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="inside" cx="50%" cy="85%" r="70%"><stop offset="0" id="inA" stop-color="#ffd2a8"/><stop offset=".5" id="inB" stop-color="#ff8a3d"/><stop offset="1" id="inC" stop-color="#7a2e08"/></radialGradient>
+          <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fc"/><stop offset="1" stop-color="#b9cde8"/></linearGradient>
+          <linearGradient id="canvasL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfdcee"/><stop offset="1" stop-color="#f4f8fd"/></linearGradient>
+          <linearGradient id="canvasR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b3c6e0"/><stop offset="1" stop-color="#8ea8cc"/></linearGradient>
+          <clipPath id="clipTent"><polygon points="270,430 430,218 590,430"/></clipPath>
+        </defs>
+
+        <rect width="900" height="520" fill="url(#sky)"/>
+        <g fill="#ffffff">
+          <circle class="star" cx="60" cy="50" r="1.6"/><circle class="star" cx="140" cy="120" r="1.1" style="animation-delay:-1s"/>
+          <circle class="star" cx="230" cy="40" r="1.4" style="animation-delay:-2s"/><circle class="star" cx="320" cy="95" r="1"/>
+          <circle class="star" cx="410" cy="30" r="1.7" style="animation-delay:-.5s"/><circle class="star" cx="500" cy="110" r="1.1" style="animation-delay:-1.6s"/>
+          <circle class="star" cx="560" cy="45" r="1.3" style="animation-delay:-2.4s"/><circle class="star" cx="30" cy="190" r="1"/>
+          <circle class="star" cx="370" cy="160" r="1" style="animation-delay:-1.2s"/><circle class="star" cx="190" cy="200" r="1.2" style="animation-delay:-2.8s"/>
+        </g>
+        <circle cx="640" cy="92" r="90" fill="url(#moonGlow)"/>
+        <circle cx="640" cy="92" r="30" fill="#f4f8fd"/>
+        <circle cx="652" cy="84" r="27" fill="#143a6b" opacity=".25"/>
+
+        <path d="M0 300 L90 238 L160 276 L250 205 L340 262 L420 226 L520 280 L610 220 L700 268 L790 232 L900 288 V520 H0Z" fill="#1d4a84"/>
+        <path d="M0 300 L90 238 L112 254 L84 262 L60 282Z M250 205 L282 228 L262 236 L238 222Z M610 220 L640 240 L618 246 L596 234Z" fill="#dfe9f6" opacity=".7"/>
+        <path d="M0 360 Q160 318 330 344 T700 330 T900 348 V520 H0Z" fill="#16406f"/>
+
+        <g id="camp"></g>
+
+        <path d="M0 418 Q220 392 450 412 T900 404 V520 H0Z" fill="url(#snowGround)"/>
+        <ellipse id="spill" cx="430" cy="440" rx="170" ry="26" fill="#ff8a3d" opacity="0"/>
+        <circle id="aura" cx="430" cy="350" r="260" fill="url(#warm)" opacity="0"/>
+
+        <!-- footprints leading to the door -->
+        <g fill="#a9c0e0" opacity=".8">
+          <ellipse cx="120" cy="478" rx="7" ry="3.5" transform="rotate(-12 120 478)"/><ellipse cx="150" cy="468" rx="7" ry="3.5" transform="rotate(-12 150 468)"/>
+          <ellipse cx="182" cy="472" rx="7" ry="3.5" transform="rotate(-10 182 472)"/><ellipse cx="214" cy="462" rx="7" ry="3.5" transform="rotate(-10 214 462)"/>
+          <ellipse cx="248" cy="466" rx="7" ry="3.5" transform="rotate(-8 248 466)"/><ellipse cx="282" cy="456" rx="7" ry="3.5" transform="rotate(-8 282 456)"/>
+          <ellipse cx="318" cy="458" rx="7" ry="3.5" transform="rotate(-6 318 458)"/><ellipse cx="352" cy="448" rx="7" ry="3.5" transform="rotate(-6 352 448)"/>
+        </g>
+
+        <!-- guy ropes -->
+        <g stroke="#7c93b6" stroke-width="2" fill="none">
+          <path d="M430 186 Q300 290 196 448"/><path d="M430 186 Q560 290 668 448"/>
+        </g>
+        <g fill="#3a4f6e"><rect x="192" y="442" width="7" height="13" rx="2"/><rect x="664" y="442" width="7" height="13" rx="2"/></g>
+
+        <!-- main tent: sagging canvas with patches -->
+        <path d="M228 436 Q290 350 352 290 Q395 240 430 186 Q470 246 510 292 Q570 352 632 436 Z" fill="url(#canvasL)"/>
+        <path d="M430 186 Q470 246 510 292 Q570 352 632 436 L528 436 Q500 360 470 290 Q448 238 430 186Z" fill="url(#canvasR)"/>
+        <g stroke="#9fb4d2" stroke-width="1.5" fill="none" opacity=".85">
+          <path d="M310 436 Q350 330 430 196"/><path d="M372 436 Q395 340 430 214"/>
+          <path d="M258 404 Q430 380 604 404" stroke-dasharray="6 6"/>
+        </g>
+        <g>
+          <rect x="282" y="368" width="40" height="30" rx="3" fill="#bed1ea" transform="rotate(-6 302 383)"/>
+          <rect x="282" y="368" width="40" height="30" rx="3" fill="none" stroke="#6d86ab" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(-6 302 383)"/>
+          <rect x="548" y="372" width="34" height="26" rx="3" fill="#7f9bc3" transform="rotate(5 565 385)"/>
+          <rect x="548" y="372" width="34" height="26" rx="3" fill="none" stroke="#4f6a92" stroke-width="1.5" stroke-dasharray="4 4" transform="rotate(5 565 385)"/>
+        </g>
+
+        <!-- doorway and what's inside -->
+        <path id="door" d="M378 436 Q402 346 430 262 Q458 346 482 436 Z" fill="url(#inside)"/>
+        <clipPath id="clipDoor"><path d="M378 436 Q402 346 430 262 Q458 346 482 436 Z"/></clipPath>
+        <g clip-path="url(#clipDoor)">
+          <g id="family" opacity="0" fill="#3b1a07">
+            <circle cx="405" cy="378" r="9"/><path d="M390 436 Q390 394 405 390 Q422 394 424 420 L424 436Z"/>
+            <circle cx="452" cy="396" r="7"/><path d="M440 436 Q440 410 452 406 Q465 410 466 436Z"/>
+          </g>
+          <g id="heater" opacity="0">
+            <rect x="418" y="414" width="26" height="22" rx="4" fill="#2a1406"/>
+            <path class="flame" d="M431 414 C421 403 428 393 431 384 C435 395 443 402 431 414Z" fill="#ffe1bd"/>
+          </g>
+        </g>
+        <path class="flap" d="M430 262 Q458 346 482 436 L506 436 Q474 336 430 262Z" fill="#e6eef8"/>
+
+        <!-- lantern on a hook by the door -->
+        <line x1="358" y1="300" x2="358" y2="318" stroke="#41556f" stroke-width="2"/>
+        <circle id="lanternGlow" cx="358" cy="330" r="38" fill="url(#warm)" opacity="0"/>
+        <rect x="350" y="318" width="16" height="22" rx="3" fill="#41556f"/>
+        <rect id="lanternGlass" x="353" y="321" width="10" height="16" rx="2" fill="#24456f"/>
+
+        <!-- stove pipe, smoke, roof steam -->
+        <rect x="498" y="240" width="12" height="62" fill="#41556f"/>
+        <rect x="495" y="235" width="18" height="7" rx="2" fill="#2e3f56"/>
+        <g id="smoke" opacity="0" fill="#dfe9f6">
+          <circle class="puff" cx="504" cy="226" r="9"/><circle class="puff" cx="504" cy="226" r="9"/><circle class="puff" cx="504" cy="226" r="9"/>
+        </g>
+        <g id="steam" opacity="0" stroke="#eef4fc" stroke-width="3" stroke-linecap="round" fill="none">
+          <path class="wisp" d="M330 300 q-8 -14 0 -26 q8 -12 0 -26"/>
+          <path class="wisp" d="M380 250 q-8 -14 0 -26 q8 -12 0 -26" style="animation-delay:-1s"/>
+          <path class="wisp" d="M560 330 q-8 -14 0 -26 q8 -12 0 -26" style="animation-delay:-2s"/>
+        </g>
+
+        <path id="roofSnow" d="M430 176 Q392 234 348 284 Q284 350 218 440 L248 440 Q300 360 356 302 Q398 254 430 208 Q462 254 504 302 Q560 360 612 440 L642 440 Q576 350 512 284 Q468 234 430 176Z" fill="#ffffff"/>
+        <g id="icicles" fill="#eaf3ff">
+          <polygon points="262,396 268,396 265,420"/><polygon points="294,354 300,354 297,374"/><polygon points="330,316 335,316 332,336"/>
+          <polygon points="528,316 533,316 530,338"/><polygon points="562,352 568,352 565,374"/><polygon points="596,396 602,396 599,418"/>
+        </g>
+        <path id="drift" d="M206 442 Q270 418 350 436 Q430 424 510 438 Q590 418 656 442 Z" fill="#ffffff"/>
+      </svg>
+      <canvas id="fx" aria-hidden="true"></canvas>
+
+      <div class="thermo" aria-live="polite">
+        <div class="readout"><b id="pct">0%</b><span id="tSub">tent warmth</span></div>
+        <div class="glass">
+          <div class="ticks" id="ticks"></div>
+          <div class="tube" id="tube"><div class="merc" id="merc"><i class="bub"></i><i class="bub"></i><i class="bub"></i><i class="bub"></i></div><div class="frost"></div></div>
+          <div class="marks" id="marks">
+            <span data-at="0" style="bottom:0%" title="Freezing"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#8fb6e8" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></g></svg></span>
+            <span data-at="0.5" style="bottom:50%" title="Getting warm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-6-2.6-6-5.6 0-3.4 3-5 4-9 2.6 2 3 4 3 5.6 1-.6 1.6-1.6 1.8-2.6C17 11 18 13 18 15.4 18 18.4 16 21 12 21z" fill="#ffc08a"/></svg></span>
+            <span data-at="1" style="bottom:100%" title="Warm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4.6 0-7-3-7-6.4 0-4 3.4-6 4.6-11.6 3 2.4 3.6 4.8 3.6 6.6 1.2-.8 1.8-2 2-3.2 2.4 2.4 3.8 5 3.8 8.2 0 3.4-2.4 6.4-7 6.4z" fill="#ff8a3d"/><path d="M12 22c-2 0-3-1.3-3-2.8 0-1.8 1.4-2.6 2-5 1.4 1.2 1.6 2.2 1.6 3 .5-.4.8-.8.9-1.4 1 1 1.5 2.1 1.5 3.4 0 1.5-1 2.8-3 2.8z" fill="#ffe1bd"/></svg></span>
+          </div>
+          <div class="bulb"><i id="bulb"></i></div>
+        </div>
+        <div class="t-foot" id="tFoot"></div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+
+    <div class="strip">
+      <div class="figs">
+        <div class="fig"><b id="fRaised">$0</b><span>raised for this tent</span></div>
+        <div class="fig"><b id="fLeft">$300</b><span>to go</span></div>
+        <div class="fig"><b id="fTents">0</b><span>tents warmed so far</span></div>
+      </div>
+      <button class="btn" type="button" data-open>Warm this tent</button>
+      <div class="bar" role="progressbar" aria-label="Progress for this tent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="block gutter" aria-labelledby="howH">
+  <div class="inner">
+    <div class="sec-head">
+      <h2 id="howH">How your gift reaches the tent</h2>
+      <p>You never leave this page. The donation opens in a window on top of it, and the tent updates when you're done.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Pick an amount</h3><p>Any amount helps. You'll see how much warmer it makes the tent before you pay.</p></li>
+      <li><h3>Pay securely through Chuffed</h3><p>Chuffed processes the payment and sends your receipt by email.</p></li>
+      <li><h3>Watch the tent warm up</h3><p>The thermometer rises with your gift. At $300 the tent is warm and the next one starts.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block gutter" aria-labelledby="campH">
+  <div class="inner split">
+    <div>
+      <div class="sec-head">
+        <h2 id="campH">The camp so far</h2>
+        <p>Each lit tent marks another $300 raised for the winter appeal.</p>
+      </div>
+      <div class="camp" id="campGrid"></div>
+      <p class="camp-note" id="campNote"></p>
+    </div>
+    <div>
+      <div class="sec-head">
+        <h2>Recent gifts</h2>
+        <p><span class="demo-tag" id="feedTag">From Chuffed</span></p>
+      </div>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="closing gutter">
+  <div class="inner">
+    <h2>A warm tent tonight starts with one gift.</h2>
+    <button class="btn" type="button" data-open>Donate now</button>
+  </div>
+</section>
+
+<div class="gutter">
+  <div class="inner">
+    <p class="sync" id="sync">Loading the latest total from Chuffed.</p>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <h2 id="dlgTitle">Warm this tent</h2>
+    <p id="dlgSub">Choose how much to give.</p>
+    <button class="x" type="button" id="dlgClose" aria-label="Close">×</button>
+  </div>
+
+  <form class="dlg-body" id="step1" novalidate>
+    <div class="chips" id="chips" role="group" aria-label="Donation amount">
+      <button type="button" class="chip" data-v="25" aria-pressed="false">$25</button>
+      <button type="button" class="chip" data-v="50" aria-pressed="true">$50</button>
+      <button type="button" class="chip" data-v="100" aria-pressed="false">$100</button>
+      <button type="button" class="chip" data-v="150" aria-pressed="false">$150</button>
+      <button type="button" class="chip" data-v="300" aria-pressed="false">$300</button>
+      <button type="button" class="chip" data-v="other" aria-pressed="false" style="font-size:18px">Other</button>
+    </div>
+    <label class="field" id="otherWrap" hidden for="otherAmt">Your amount
+      <span class="money"><span>$</span><input type="number" id="otherAmt" min="1" step="1" inputmode="numeric" placeholder="75"></span>
+    </label>
+    <div class="impact">
+      <svg class="mini" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20" fill="#ffe1cc"/><polygon points="9,34 23,11 37,34" fill="#143a6b"/><polygon points="19,34 23,24 27,34" fill="#ff8a3d"/></svg>
+      <p id="impactText"></p>
+    </div>
+    <label class="field" for="dName" id="nameWrap" hidden>Name to show (optional)
+      <input type="text" id="dName" maxlength="40" placeholder="Leave empty to give anonymously" autocomplete="off">
+    </label>
+    <p class="err" id="err1" hidden></p>
+    <button class="btn" type="submit" id="go">Continue to payment</button>
+    <p class="fine">Payment is handled by Chuffed.</p>
+  </form>
+
+  <div class="dlg-body" id="step2" hidden>
+    <p class="pay-note">Enter <b id="sumAmt">$50</b> on Chuffed's secure form below. This window updates by itself when your donation goes through.</p>
+    <div class="payframe" id="payframe"></div>
+    <div class="waiting" id="waiting"><span class="spinner" aria-hidden="true"></span> Waiting for your donation</div>
+    <button class="btn ghost" type="button" id="popupBtn" style="width:100%">Form not loading? Open it in a small window</button>
+    <div class="secure" id="demoBox" hidden>
+      <div class="line"><span>Your gift</span><b id="sumAmtDemo">$50</b></div>
+      <p style="font-size:14px">Preview mode: Chuffed's form can't load here, so this skips the payment to show what happens next.</p>
+      <button class="btn" type="button" id="pay">Complete demo donation</button>
+    </div>
+    <button class="back" type="button" id="back">Change amount</button>
+  </div>
+
+  <div class="dlg-body" id="step3" hidden>
+    <div class="thanks">
+      <svg viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="56" r="40" fill="#ffe1cc"/><polygon points="22,88 60,26 98,88" fill="#143a6b"/><polygon points="48,88 60,56 72,88" fill="#ff8a3d"/><path d="M60 50 C54 44 57 38 60 34 C63 39 67 43 60 50Z" fill="#ffd2a8"/></svg>
+      <h3 id="tyTitle">Thank you</h3>
+      <p id="tyText"></p>
+      <button class="btn" type="button" id="watch" style="width:100%">Watch the tent warm up</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  /* ===== Campaign settings: edit these ===== */
+  const CONFIG = {
+    campaignId: '019cb7ea-d7f5-710e-b1bb-6197cb1b221b',
+    payUrl: 'https://chuffed.org/pay/campaign/019cb7ea-d7f5-710e-b1bb-6197cb1b221b',
+    tentCost: 300,                        // dollars that warm one tent
+    campTents: 12,                        // tents shown in the camp
+    appealStart: '2026-12-19T00:00:00Z',  // only donations from this moment count toward the tents
+    refreshMs: 60000                      // how often to check Chuffed in the background
+  };
+  /* ========================================== */
+  const S = { goal: CONFIG.tentCost, total: 0, camp: CONFIG.campTents };
+  let shown = 0, live = false, demo = false, gifts = [];
+  const save = () => {};
+  const keyOf = g => g.created_at + '|' + g.amount + '|' + (g.name || '');
+  const nameOf = g => (g.is_anonymous || !g.name) ? 'Anonymous' : g.name;
+  const ago = iso => {
+    const s = (Date.now() - new Date(iso)) / 1000;
+    if (s < 90) return 'Just now';
+    if (s < 3600) return Math.round(s / 60) + ' minutes ago';
+    if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+    const d = Math.round(s / 86400); return d + (d === 1 ? ' day ago' : ' days ago');
+  };
+  async function fetchGifts() {
+    const start = new Date(CONFIG.appealStart), out = [];
+    for (let offset = 0; offset < 5000; offset += 50) {
+      const r = await fetch(`https://chuffed.org/api/v2/campaigns/${CONFIG.campaignId}/supporters?limit=50&offset=${offset}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error('Chuffed returned ' + r.status);
+      const j = await r.json(), rows = j.data || [];
+      let older = false;
+      for (const g of rows) { if (new Date(g.created_at) < start) { older = true; break; } out.push(g); }
+      if (older || rows.length < 50) break;
+    }
+    return out;
+  }
+  const sumOf = list => list.reduce((a, g) => a + (Number(g.amount) || 0), 0);
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',') + ')'; };
+
+  /* ---------- static builders ---------- */
+  function buildTicks() {
+    const t = $('ticks'); t.innerHTML = '';
+    for (let i = 0; i <= 4; i++) {
+      const s = document.createElement('span'); s.style.bottom = (i * 25) + '%'; s.textContent = fmt(S.goal * i / 4); t.appendChild(s);
+    }
+  }
+  const campPos = [[70,352],[130,344],[190,340],[640,334],[700,336],[760,340],[820,346],[250,338],[580,334],[40,362],[860,352],[310,342]];
+  function buildCamp(done) {
+    const g = $('camp'); let h = '';
+    campPos.forEach(([x, y], i) => {
+      const lit = i < done;
+      h += `<g><polygon points="${x-20},${y} ${x},${y-28} ${x+20},${y}" fill="#c7d6ea"/><polygon points="${x},${y-28} ${x+20},${y} ${x+9},${y}" fill="#9fb4d2"/>` +
+        `<polygon points="${x-5},${y} ${x},${y-12} ${x+5},${y}" fill="${lit ? '#ff8a3d' : '#16406f'}"/>` +
+        (lit ? `<circle cx="${x}" cy="${y-4}" r="18" fill="#ff8a3d" opacity=".22"/>` : '') + `</g>`;
+    });
+    g.innerHTML = h;
+    const grid = $('campGrid'); let gh = '';
+    for (let i = 0; i < S.camp; i++) {
+      const lit = i < done, cur = i === done;
+      gh += `<svg viewBox="0 0 54 46" role="img" aria-label="Tent ${i+1}: ${lit ? 'warm' : cur ? 'warming now' : 'waiting'}">` +
+        (lit ? '<circle cx="27" cy="30" r="22" fill="#ff8a3d" opacity=".18"/>' : '') +
+        `<polygon points="3,44 27,4 51,44" fill="${lit ? '#143a6b' : cur ? '#2a5ea3' : '#dfe9f6'}"/>` +
+        `<polygon points="21,44 27,28 33,44" fill="${lit ? '#ff8a3d' : cur ? '#8fb6e8' : '#f5f8fc'}"/></svg>`;
+    }
+    grid.innerHTML = gh;
+    $('campNote').textContent = done >= S.camp ? `All ${S.camp} tents are warm.` : `${done} of ${S.camp} tents warm. Tent ${done + 1} is warming now.`;
+  }
+
+  /* ---------- render state ---------- */
+  let lastDone = -1, snowAmt = 1, warmth = 0;
+  function render(amount) {
+    const done = Math.floor(amount / S.goal + 1e-9);
+    const cur = amount - done * S.goal;
+    const p = Math.max(0, Math.min(cur / S.goal, 1));
+    warmth = p; snowAmt = 1 - p;
+    const col = p < .5 ? mix('#8fb6e8', '#ffc08a', p * 2) : mix('#ffc08a', '#ff8a3d', (p - .5) * 2);
+    $('merc').style.height = (p * 100) + '%';
+    $('merc').style.background = col; $('bulb').style.background = col;
+    $('bulb').style.boxShadow = `0 0 ${10 + p * 40}px ${p * 10}px rgba(255,138,61,${p * .75})`;
+    stage.style.setProperty('--p', p.toFixed(3));
+    $('pct').textContent = Math.round(p * 100) + '%';
+    $('tSub').textContent = fmt(cur) + ' of ' + fmt(S.goal);
+    $('tFoot').textContent = p >= 1 ? 'Warm' : p >= .75 ? 'Almost warm' : p >= .5 ? 'Getting warm' : p >= .25 ? 'Still cold' : 'Freezing';
+    document.querySelectorAll('#marks span').forEach(m => m.classList.toggle('on', p >= Number(m.dataset.at) && (p > 0 || m.dataset.at === '0')));
+    $('family').setAttribute('opacity', Math.max(0, Math.min(1, (p - .3) * 3)).toFixed(2));
+    $('lanternGlow').setAttribute('opacity', (p * .9).toFixed(2));
+    $('lanternGlass').setAttribute('fill', mix('#24456f', '#ffc08a', p));
+    $('steam').setAttribute('opacity', (Math.sin(Math.PI * Math.min(p * 1.2, 1)) * .8).toFixed(2));
+    $('pct').style.color = p > .5 ? '#ffb27a' : '#ffffff';
+    $('aura').setAttribute('opacity', (p * .95).toFixed(2));
+    $('spill').setAttribute('opacity', (p * .55).toFixed(2));
+    $('inA').setAttribute('stop-color', mix('#1d3557', '#ffe3c4', p));
+    $('inB').setAttribute('stop-color', mix('#132a4a', '#ff8a3d', p));
+    $('inC').setAttribute('stop-color', mix('#0b1f3a', '#7a2e08', p));
+    $('heater').setAttribute('opacity', Math.min(1, p * 3).toFixed(2));
+    $('smoke').setAttribute('opacity', p > .2 ? Math.min(.9, (p - .2) * 2).toFixed(2) : 0);
+    $('roofSnow').setAttribute('opacity', Math.max(0, 1 - p * 1.15).toFixed(2));
+    $('icicles').setAttribute('opacity', Math.max(0, 1 - p * 1.8).toFixed(2));
+    $('drift').setAttribute('opacity', (1 - p * .7).toFixed(2));
+    $('fRaised').textContent = fmt(cur);
+    $('fLeft').textContent = fmt(S.goal - cur);
+    $('fTents').textContent = done;
+    $('barFill').style.width = (p * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', Math.round(p * 100));
+    if (done !== lastDone) { lastDone = done; buildCamp(done); }
+  }
+
+  let raf = 0;
+  const stage = document.querySelector('.stage');
+  function tween(to, dur, cb) {
+    cancelAnimationFrame(raf);
+    if (reduce.matches) { shown = to; render(to); cb && cb(); return; }
+    const from = shown, t0 = performance.now();
+    if (to > from) $('tube').classList.add('boil');
+    const step = now => {
+      const k = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+      shown = lerp(from, to, e); render(shown);
+      if (k < 1) raf = requestAnimationFrame(step); else { setTimeout(() => $('tube').classList.remove('boil'), 900); cb && cb(); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  let toastT;
+  function toast(msg, ms = 2600) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function applyGift(v, name, fromChuffed) {
+    const beforeDone = Math.floor(S.total / S.goal);
+    S.total += v; save();
+    const afterDone = Math.floor(S.total / S.goal);
+    if (fromChuffed) renderFeed(true); else addFeed(name, v, true);
+    burst(40 + Math.min(v, 300) / 3);
+    document.querySelector('.hero').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+    if (afterDone > beforeDone) {
+      tween(afterDone * S.goal - 0.0001, 1300, () => {
+        burst(140);
+        toast(afterDone - beforeDone > 1 ? `${afterDone - beforeDone} tents are warm. Starting the next one.` : `Tent ${afterDone} is warm. Starting tent ${afterDone + 1}.`, 3000);
+        setTimeout(() => { shown = afterDone * S.goal; tween(S.total, 1200); }, 1600);
+      });
+    } else {
+      tween(S.total, 1400, () => toast(`${name || 'Someone'} just added ${fmt(v)}.`));
+    }
+  }
+
+  /* ---------- feed ---------- */
+  const feed = $('feed');
+  function addFeed(name, v, isNew, when = 'Just now') {
+    const n = name || 'Anonymous';
+    const li = document.createElement('li'); if (isNew) li.className = 'new';
+    li.innerHTML = `<span class="av" aria-hidden="true"></span><span class="who"></span><span class="amt"></span>`;
+    li.querySelector('.av').textContent = n[0].toUpperCase();
+    li.querySelector('.who').textContent = n;
+    li.querySelector('.who').insertAdjacentHTML('beforeend', `<span class="when">${when}</span>`);
+    li.querySelector('.amt').textContent = fmt(v);
+    feed.prepend(li);
+    while (feed.children.length > 6) feed.lastChild.remove();
+  }
+  function renderFeed(flashFirst) {
+    feed.innerHTML = '';
+    if (!gifts.length) { feed.innerHTML = '<li style="display:block;color:var(--muted)">No gifts yet for the winter appeal. Be the first to warm the tent.</li>'; return; }
+    gifts.slice(0, 6).reverse().forEach((g, i, arr) => addFeed(nameOf(g), Number(g.amount), flashFirst && i === arr.length - 1, ago(g.created_at)));
+  }
+  function seedDemo() {
+    demo = true; S.total = 465; shown = 465;
+    $('feedTag').textContent = 'Demo entries';
+    feed.innerHTML = '';
+    [['Anonymous', 25, '3 hours ago'], ['Lina', 100, '2 hours ago'], ['Omar', 50, '1 hour ago'], ['Anonymous', 40, '24 minutes ago']].forEach(([n, v, w]) => addFeed(n, v, false, w));
+    $('nameWrap').hidden = false;
+    $('sync').textContent = 'Preview mode. Live totals from Chuffed load once this page is on your website.';
+  }
+  function setSync() { $('sync').textContent = 'Total updated from Chuffed at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.'; }
+
+  // Background refresh: picks up gifts made anywhere, not only through this page.
+  async function refresh(announce) {
+    try {
+      const list = await fetchGifts();
+      const known = new Set(gifts.map(keyOf));
+      const fresh = list.filter(g => !known.has(keyOf(g)));
+      gifts = list; live = true; setSync();
+      const total = sumOf(list);
+      if (announce && fresh.length && total > S.total) {
+        const g = fresh[0];
+        S.total = total - Number(g.amount);
+        applyGift(Number(g.amount), nameOf(g), true);
+      } else if (total !== S.total) { S.total = total; renderFeed(false); tween(total, 1400); }
+      else renderFeed(false);
+      return fresh;
+    } catch (e) {
+      if (!live && !demo) seedDemo(), render(shown);
+      else if (live) $('sync').textContent = "Couldn't reach Chuffed just now. Trying again shortly.";
+      return [];
+    }
+  }
+
+  /* ---------- particles: snow + embers ---------- */
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, flakes = [], sparks = [];
+  function size() {
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    flakes = Array.from({ length: 220 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6, s: Math.random() * .8 + .35, w: Math.random() * 6.3 }));
+    if (reduce.matches) frame(false);
+  }
+  function burst(n) {
+    if (reduce.matches) return;
+    const ox = W * (430 / 900), oy = H * (400 / 520);
+    for (let i = 0; i < n; i++) sparks.push({ x: ox + (Math.random() - .5) * 60, y: oy, vx: (Math.random() - .5) * 2.4, vy: -Math.random() * 3.4 - 1.2, life: 1, r: Math.random() * 2.4 + 1 });
+  }
+  let wind = 0;
+  function frame(move) {
+    ctx.clearRect(0, 0, W, H);
+    wind += .004;
+    const gust = Math.sin(wind) * .8 + .6;
+    const n = Math.round(30 + 190 * snowAmt);
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    for (let i = 0; i < n; i++) {
+      const f = flakes[i];
+      if (move) {
+        f.y += f.s * (0.7 + snowAmt * 1.1); f.w += .02; f.x += Math.sin(f.w) * .5 + gust * snowAmt * .9;
+        if (f.y > H) { f.y = -4; f.x = Math.random() * W; } if (f.x > W) f.x = 0;
+      }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill();
+    }
+    // ambient embers rising from the chimney when warm
+    if (move && warmth > .35 && Math.random() < warmth * .25) {
+      sparks.push({ x: W * (504 / 900), y: H * (228 / 520), vx: Math.random() * .6 + .2, vy: -Math.random() * 1 - .6, life: 1, r: Math.random() * 1.6 + .6 });
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += .015; s.life -= .012;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(255,${140 + Math.round(80 * s.life)},70,${s.life})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill();
+    }
+  }
+  let fxRaf = 0;
+  const loop = () => { frame(true); fxRaf = requestAnimationFrame(loop); };
+  function startFx() { cancelAnimationFrame(fxRaf); if (reduce.matches) frame(false); else loop(); }
+  reduce.addEventListener?.('change', startFx);
+  addEventListener('resize', size);
+
+  /* ---------- dialog ---------- */
+  const dlg = $('dlg');
+  let amount = 50;
+  function impactLine() {
+    const done = Math.floor(S.total / S.goal), cur = S.total - done * S.goal;
+    const left = S.goal - cur;
+    const v = amount;
+    let t;
+    if (!(v > 0)) t = 'Enter an amount to see how much warmer the tent gets.';
+    else if (v >= left) {
+      const extra = v - left, more = Math.floor(extra / S.goal);
+      t = `<b>${fmt(v)} finishes this tent</b>` + (more ? ` and fully warms ${more} more.` : extra > 0 ? ` and starts the next one.` : '.');
+    } else t = `<b>${fmt(v)} raises this tent from ${Math.round(cur / S.goal * 100)}% to ${Math.round((cur + v) / S.goal * 100)}%.</b>`;
+    $('impactText').innerHTML = t;
+  }
+  function showStep(n) {
+    ['step1', 'step2', 'step3'].forEach((id, i) => $(id).hidden = i !== n - 1);
+    $('dlgSub').textContent = ['Choose how much to give.', 'Confirm your gift.', 'Your gift is in.'][n - 1];
+  }
+  function openDlg() {
+    showStep(1); $('err1').hidden = true; impactLine();
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', openDlg));
+  $('dlgClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    const other = b.dataset.v === 'other';
+    $('otherWrap').hidden = !other;
+    amount = other ? Number($('otherAmt').value) : Number(b.dataset.v);
+    if (other) $('otherAmt').focus();
+    impactLine();
+  });
+  $('otherAmt').addEventListener('input', () => { amount = Number($('otherAmt').value); impactLine(); });
+
+  $('step1').addEventListener('submit', e => {
+    e.preventDefault();
+    amount = Math.round(amount);
+    if (!(amount >= 1)) { $('err1').textContent = 'Enter an amount of at least $1.'; $('err1').hidden = false; return; }
+    $('err1').hidden = true;
+    $('sumAmt').textContent = fmt(amount); $('sumAmtDemo').textContent = fmt(amount);
+    showStep(2);
+    if (demo) {
+      $('demoBox').hidden = false; $('payframe').hidden = true; $('waiting').hidden = true; $('popupBtn').hidden = true;
+      document.querySelector('.pay-note').hidden = true;
+      return;
+    }
+    dlg.classList.add('wide');
+    if (!$('payframe').firstChild) {
+      const f = document.createElement('iframe');
+      f.src = CONFIG.payUrl; f.title = "Chuffed's secure donation form"; f.allow = 'payment'; f.loading = 'eager';
+      $('payframe').appendChild(f);
+    }
+    startWatching();
+  });
+
+  /* Watch Chuffed for the visitor's donation while the form is open. */
+  let watchT = 0, watchUntil = 0, watchKnown = new Set();
+  function startWatching() {
+    clearInterval(watchT);
+    watchKnown = new Set(gifts.map(keyOf));
+    watchUntil = Date.now() + 20 * 60 * 1000;
+    watchT = setInterval(checkForGift, 5000);
+  }
+  function stopWatching() { clearInterval(watchT); watchT = 0; }
+  async function checkForGift() {
+    if (Date.now() > watchUntil) return stopWatching();
+    let list;
+    try { list = await fetchGifts(); } catch { return; }
+    const fresh = list.filter(g => !watchKnown.has(keyOf(g)));
+    if (!fresh.length) return;
+    stopWatching();
+    const g = fresh[0];
+    gifts = list; setSync();
+    pending = { amount: Number(g.amount), name: nameOf(g), base: sumOf(list) - Number(g.amount) };
+    const done = Math.floor(S.total / S.goal), cur = S.total - done * S.goal, after = cur + pending.amount;
+    $('tyTitle').textContent = pending.name !== 'Anonymous' ? `Thank you, ${pending.name}` : 'Thank you';
+    $('tyText').textContent = after >= S.goal
+      ? `Your ${fmt(pending.amount)} finishes this tent.`
+      : `Your ${fmt(pending.amount)} takes this tent to ${Math.round(after / S.goal * 100)}% warm.`;
+    if (!dlg.open) { dlg.showModal?.(); }
+    dlg.classList.remove('wide');
+    showStep(3);
+  }
+  let pending = null;
+  $('popupBtn').addEventListener('click', () => {
+    const w = window.open(CONFIG.payUrl, 'chuffedPay', 'popup,width=500,height=780');
+    if (!w) window.open(CONFIG.payUrl, '_blank', 'noopener');
+    startWatching();
+  });
+  dlg.addEventListener('close', () => {
+    dlg.classList.remove('wide');
+    // Keep watching briefly after close in case the payment finished in a popup window.
+    if (watchT) watchUntil = Math.min(watchUntil, Date.now() + 3 * 60 * 1000);
+    const f = $('payframe').firstChild; if (f) f.remove();
+  });
+  $('back').addEventListener('click', () => { dlg.classList.remove('wide'); stopWatching(); showStep(1); });
+  $('pay').addEventListener('click', () => {
+    const b = $('pay'); b.disabled = true; b.innerHTML = '<span class="spinner" aria-hidden="true"></span> Processing';
+    setTimeout(() => {
+      b.disabled = false; b.textContent = 'Complete demo donation';
+      const name = $('dName').value.trim();
+      const done = Math.floor(S.total / S.goal), cur = S.total - done * S.goal;
+      const after = cur + amount;
+      $('tyTitle').textContent = name ? `Thank you, ${name}` : 'Thank you';
+      $('tyText').textContent = after >= S.goal
+        ? `Your ${fmt(amount)} finishes this tent.`
+        : `Your ${fmt(amount)} takes this tent to ${Math.round(after / S.goal * 100)}% warm.`;
+      pending = null;
+      showStep(3);
+    }, reduce.matches ? 0 : 1100);
+  });
+  $('watch').addEventListener('click', () => {
+    const name = $('dName').value.trim();
+    const p = pending; pending = null;
+    dlg.close();
+    if (p) { S.total = p.base; setTimeout(() => applyGift(p.amount, p.name, true), 150); }
+    else setTimeout(() => applyGift(amount, name), 150);
+    $('dName').value = '';
+  });
+
+  buildTicks(); size(); render(shown); startFx();
+  refresh(false).then(() => {
+    if (live) setInterval(() => { if (!watchT) refresh(true); }, CONFIG.refreshMs);
+  });
+})();
+</script>
+
+</body>
+</html>
