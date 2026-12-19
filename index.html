@@ -99,6 +99,7 @@ button { font: inherit; cursor: pointer; }
 .mo-play::before { content: ""; margin-left: 2px; border-left: 8px solid var(--night); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 #vdlg { width: min(420px, calc(100vw - 24px)); background: var(--night); }
 #vdlg video { display: block; width: 100%; max-height: calc(100dvh - 120px); background: #000; }
+#vdlg video::cue { background: rgba(11,31,58,.82); color: #fff; font-family: var(--f-body); font-weight: 600; font-size: 17px; line-height: 1.35; }
 .vdlg-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 12px 18px; color: #fff; font-weight: 700; }
 .vdlg-head .x { position: static; }
 .v-empty { padding: 40px 24px; color: var(--soft); text-align: center; }
@@ -541,7 +542,7 @@ dialog[open] { animation: rise .3s ease-out; }
 
 <dialog id="vdlg" aria-label="Mohammed's video message">
   <div class="vdlg-head"><span>A message from Mohammed</span><button class="x" type="button" id="vClose" aria-label="Close video">×</button></div>
-  <video id="moVideo" controls playsinline preload="none"></video>
+  <video id="moVideo" controls playsinline preload="none"><track kind="subtitles" srclang="en" label="English" src="mohammed.en.vtt" default></video>
   <p class="v-empty" id="vEmpty" hidden>Mohammed's video message will appear here once it's uploaded.</p>
   <div style="padding:14px 18px 18px"><button class="btn" type="button" id="vDonate" style="width:100%">Add a log to the fire</button></div>
 </dialog>
@@ -1146,7 +1147,10 @@ dialog[open] { animation: rise .3s ease-out; }
     if (CONFIG.videoUrl) { if (!vid.src) vid.src = CONFIG.videoUrl; vid.hidden = false; $('vEmpty').hidden = true; }
     else { vid.hidden = true; $('vEmpty').hidden = false; }
     vdlg.showModal?.();
-    if (CONFIG.videoUrl) { vid.currentTime = 0; vid.play().catch(() => {}); }
+    if (CONFIG.videoUrl) {
+      for (const t of vid.textTracks) if (t.language === 'en') t.mode = 'showing';
+      vid.currentTime = 0; vid.play().catch(() => {});
+    }
   });
   const closeVideo = () => { vid.pause(); vdlg.close(); };
   $('vClose').addEventListener('click', closeVideo);
