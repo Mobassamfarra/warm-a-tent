@@ -221,7 +221,8 @@ dialog[open] { animation: rise .3s ease-out; }
 .back { background: none; border: 0; color: var(--blue); font-weight: 600; padding: 4px; justify-self: center; text-decoration: underline; text-underline-offset: 3px; }
 dialog.wide { width: min(620px, calc(100vw - 24px)); }
 .pay-note { font-size: 15px; }
-.payframe iframe { display: block; width: 100%; height: min(68vh, 680px); border: 1px solid var(--ice); border-radius: 14px; background: var(--paper); }
+.pay-live { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.pay-ill { width: 120px; height: 80px; }
 .waiting { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--muted); }
 .sync { margin-block: 28px 48px; font-size: 14px; color: var(--muted); text-align: center; }
 
@@ -491,10 +492,12 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); }
   </form>
 
   <div class="dlg-body" id="step2" hidden>
-    <p class="pay-note">Enter <b id="sumAmt">$50</b> on Chuffed's secure form below. This window updates by itself when your donation goes through.</p>
-    <div class="payframe" id="payframe"></div>
-    <div class="waiting" id="waiting"><span class="spinner" aria-hidden="true"></span> Waiting for your donation</div>
-    <button class="btn ghost" type="button" id="popupBtn" style="width:100%">Form not loading? Open it in a small window</button>
+    <div class="pay-live" id="payLive">
+      <svg class="pay-ill" viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="10" width="70" height="56" rx="6" fill="#dfe9f6"/><rect x="42" y="18" width="70" height="56" rx="6" fill="#fff" stroke="#2a5ea3" stroke-width="2"/><rect x="42" y="18" width="70" height="12" rx="6" fill="#2a5ea3"/><rect x="52" y="40" width="50" height="6" rx="3" fill="#dfe9f6"/><rect x="52" y="52" width="32" height="10" rx="5" fill="#ff8a3d"/></svg>
+      <p class="pay-note" id="payNote">Chuffed's secure form is open in a window on top of this page. Enter <b id="sumAmt">$50</b> there and finish your donation. This page updates by itself.</p>
+      <div class="waiting" id="waiting"><span class="spinner" aria-hidden="true"></span> <span id="waitText">Waiting for your donation</span></div>
+      <button class="btn" type="button" id="popupBtn" style="width:100%">Open the payment form</button>
+    </div>
     <div class="secure" id="demoBox" hidden>
       <div class="line"><span>Your gift</span><b id="sumAmtDemo">$50</b></div>
       <p style="font-size:14px">Preview mode: Chuffed's form can't load here, so this skips the payment to show what happens next.</p>
@@ -806,19 +809,39 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); }
     $('err1').hidden = true;
     $('sumAmt').textContent = fmt(amount); $('sumAmtDemo').textContent = fmt(amount);
     showStep(2);
-    if (demo) {
-      $('demoBox').hidden = false; $('payframe').hidden = true; $('waiting').hidden = true; $('popupBtn').hidden = true;
-      document.querySelector('.pay-note').hidden = true;
-      return;
-    }
-    dlg.classList.add('wide');
-    if (!$('payframe').firstChild) {
-      const f = document.createElement('iframe');
-      f.src = CONFIG.payUrl; f.title = "Chuffed's secure donation form"; f.allow = 'payment'; f.loading = 'eager';
-      $('payframe').appendChild(f);
-    }
+    if (demo) { $('demoBox').hidden = false; $('payLive').hidden = true; return; }
+    openPay();
     startWatching();
   });
+
+  /* Chuffed's form can't load inside another site, so it opens in its own window on top of this page. */
+  let payWin = null, closedCheck = 0;
+  function openPay() {
+    const w = 520, h = Math.min(820, screen.availHeight - 60);
+    const left = Math.max(0, (screen.availWidth - w) / 2 + (screen.availLeft || 0));
+    const top = Math.max(0, (screen.availHeight - h) / 2 + (screen.availTop || 0));
+    payWin = window.open(CONFIG.payUrl, 'chuffedPay', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+    if (payWin) {
+      $('payNote').innerHTML = `Chuffed's secure form is open in a window on top of this page. Enter <b>${fmt(amount)}</b> there and finish your donation. This page updates by itself.`;
+      $('popupBtn').textContent = 'Reopen the payment form';
+      $('waitText').textContent = 'Waiting for your donation';
+      try { payWin.focus(); } catch {}
+      clearInterval(closedCheck);
+      closedCheck = setInterval(() => {
+        if (payWin && payWin.closed) {
+          clearInterval(closedCheck);
+          $('waitText').textContent = 'Checking for your donation';
+          checkForGift();
+        }
+      }, 1000);
+    } else {
+      $('payNote').innerHTML = `Your browser blocked the payment window. Tap the button below to open Chuffed's secure form, then enter <b>${fmt(amount)}</b>.`;
+      $('popupBtn').textContent = 'Open the payment form';
+    }
+  }
+  // Coming back from the payment tab (phones open it as a tab): check right away.
+  addEventListener('focus', () => { if (watchT) checkForGift(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && watchT) checkForGift(); });
 
   /* Watch Chuffed for the visitor's donation while the form is open. */
   let watchT = 0, watchUntil = 0, watchKnown = new Set();
@@ -826,7 +849,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); }
     clearInterval(watchT);
     watchKnown = new Set(gifts.map(keyOf));
     watchUntil = Date.now() + 20 * 60 * 1000;
-    watchT = setInterval(checkForGift, 5000);
+    watchT = setInterval(checkForGift, 4000);
   }
   function stopWatching() { clearInterval(watchT); watchT = 0; }
   async function checkForGift() {
@@ -836,6 +859,9 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); }
     const fresh = list.filter(g => !watchKnown.has(keyOf(g)));
     if (!fresh.length) return;
     stopWatching();
+    clearInterval(closedCheck);
+    try { if (payWin && !payWin.closed) payWin.close(); } catch {}
+    try { window.focus(); } catch {}
     const g = fresh[0];
     gifts = list; setSync();
     pending = { amount: Number(g.amount), name: nameOf(g), base: sumOf(list) - Number(g.amount) };
@@ -850,15 +876,14 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); }
   }
   let pending = null;
   $('popupBtn').addEventListener('click', () => {
-    const w = window.open(CONFIG.payUrl, 'chuffedPay', 'popup,width=500,height=780');
-    if (!w) window.open(CONFIG.payUrl, '_blank', 'noopener');
-    startWatching();
+    openPay();
+    if (!payWin) { payWin = window.open(CONFIG.payUrl, '_blank'); }
+    if (!watchT) startWatching();
   });
   dlg.addEventListener('close', () => {
     dlg.classList.remove('wide');
-    // Keep watching briefly after close in case the payment finished in a popup window.
-    if (watchT) watchUntil = Math.min(watchUntil, Date.now() + 3 * 60 * 1000);
-    const f = $('payframe').firstChild; if (f) f.remove();
+    // Keep watching after close: if the gift lands, the thank-you opens again.
+    if (watchT) watchUntil = Math.min(watchUntil, Date.now() + 10 * 60 * 1000);
   });
   $('back').addEventListener('click', () => { dlg.classList.remove('wide'); stopWatching(); showStep(1); });
   $('pay').addEventListener('click', () => {
