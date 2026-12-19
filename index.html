@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Help Mohammed's family stay warm this winter and watch their tent warm up with every gift.">
+<link rel="preconnect" href="https://chuffed.org">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -453,8 +454,8 @@ dialog[open] { animation: rise .3s ease-out; }
         <p>You never leave this page. The payment opens in a window on top of it, and the tent updates when you're done.</p>
       </div>
       <ol class="steps">
-        <li><h3>Pick an amount</h3><p>Any amount helps. You'll see how much warmer the tent gets before you pay.</p></li>
-        <li><h3>Pay securely through Chuffed</h3><p>Chuffed processes the payment and emails your receipt.</p></li>
+        <li><h3>Tap Donate</h3><p>Chuffed's secure form opens in a new window right away, with this page kept open behind it.</p></li>
+        <li><h3>Pay on Chuffed</h3><p>Chuffed runs a quick security check, then you choose your amount and pay. Your receipt arrives by email.</p></li>
         <li><h3>Watch the tent warm up</h3><p>Your log lands on the pile, the fire grows and the thermometer rises.</p></li>
       </ol>
     </div>
@@ -520,7 +521,7 @@ dialog[open] { animation: rise .3s ease-out; }
       <p style="font-size:14px">Preview mode: Chuffed's form can't open here, so this skips the payment to show what happens next.</p>
       <button class="btn" type="button" id="pay">Complete demo donation</button>
     </div>
-    <button class="back" type="button" id="back">Change amount</button>
+    <button class="back" type="button" id="back">While you wait: see what your gift does</button>
   </div>
 
   <div class="dlg-body" id="step3" hidden>
@@ -919,8 +920,14 @@ dialog[open] { animation: rise .3s ease-out; }
     $('dlgSub').textContent = ['Choose how much to give.', 'Finish your gift on Chuffed.', 'Your gift is in.'][n - 1];
   }
   function openDlg() {
-    showStep(1); $('err1').hidden = true; impactLine();
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('err1').hidden = true; impactLine();
+    if (!demo) {
+      // Chuffed's form is slow to load, so start loading it the moment the donor clicks.
+      if (!payWin || payWin.closed) openPay(); else { try { payWin.focus(); } catch {} }
+      if (!watchT) startWatching();
+      showStep(2);
+    } else showStep(1);
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', openDlg));
   $('dlgClose').addEventListener('click', () => dlg.close());
@@ -949,11 +956,11 @@ dialog[open] { animation: rise .3s ease-out; }
     amount = Math.round(amount);
     if (!(amount >= 1)) { $('err1').textContent = 'Enter an amount of at least $1.'; $('err1').hidden = false; return; }
     $('err1').hidden = true;
-    $('sumAmt').textContent = fmt(amount); $('sumAmtDemo').textContent = fmt(amount);
+    $('sumAmtDemo').textContent = fmt(amount);
     showStep(2);
     if (demo) { $('demoBox').hidden = false; $('payLive').hidden = true; return; }
-    openPay();
-    startWatching();
+    if (!payWin || payWin.closed) openPay(); else { try { payWin.focus(); } catch {} }
+    if (!watchT) startWatching();
   });
 
   /* Chuffed's form can't load inside another site, so it opens in its own window on top of this page. */
@@ -964,9 +971,9 @@ dialog[open] { animation: rise .3s ease-out; }
     const top = Math.max(0, (screen.availHeight - h) / 2 + (screen.availTop || 0));
     payWin = window.open(CONFIG.payUrl, 'chuffedPay', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
     if (payWin) {
-      $('payNote').innerHTML = `Chuffed's secure form is open in a window on top of this page. Enter <b>${fmt(amount)}</b> there and finish your donation. This page updates by itself.`;
+      $('payNote').innerHTML = `Chuffed's secure form is opening in a new window. Chuffed runs a security check first, so the form can take up to a minute to appear on a slow connection. Keep this page open: the tent updates by itself when your gift goes through.`;
       $('popupBtn').textContent = 'Reopen the payment form';
-      $('waitText').textContent = 'Waiting for your donation';
+      startWaitTimer();
       try { payWin.focus(); } catch {}
       clearInterval(closedCheck);
       closedCheck = setInterval(() => {
@@ -976,6 +983,17 @@ dialog[open] { animation: rise .3s ease-out; }
       $('payNote').innerHTML = `Your browser blocked the payment window. Tap the button below to open Chuffed's secure form, then enter <b>${fmt(amount)}</b>.`;
       $('popupBtn').textContent = 'Open the payment form';
     }
+  }
+  let waitTimer = 0;
+  function startWaitTimer() {
+    clearInterval(waitTimer);
+    const t0 = Date.now();
+    const tick = () => {
+      const s = Math.round((Date.now() - t0) / 1000);
+      $('waitText').textContent = s < 60 ? `Chuffed's form is loading (${s}s)` : 'Waiting for your donation';
+      if (s >= 60) clearInterval(waitTimer);
+    };
+    tick(); waitTimer = setInterval(tick, 1000);
   }
   addEventListener('focus', () => { if (watchT) checkForGift(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && watchT) checkForGift(); });
@@ -997,7 +1015,7 @@ dialog[open] { animation: rise .3s ease-out; }
     checking = false;
     const fresh = list.filter(g => !watchKnown.has(keyOf(g)));
     if (!fresh.length || !watchT) return;
-    stopWatching(); clearInterval(closedCheck);
+    stopWatching(); clearInterval(closedCheck); clearInterval(waitTimer);
     try { if (payWin && !payWin.closed) payWin.close(); } catch {}
     try { window.focus(); } catch {}
     const g = fresh[0];
@@ -1016,7 +1034,7 @@ dialog[open] { animation: rise .3s ease-out; }
   dlg.addEventListener('close', () => {
     if (watchT) watchUntil = Math.min(watchUntil, Date.now() + 10 * 60 * 1000);
   });
-  $('back').addEventListener('click', () => { stopWatching(); showStep(1); });
+  $('back').addEventListener('click', () => { showStep(1); $('go').textContent = demo ? 'Continue to payment' : 'Back to the payment form'; });
   $('pay').addEventListener('click', () => {
     const b = $('pay'); b.disabled = true; b.innerHTML = '<span class="spinner" aria-hidden="true"></span> Processing';
     setTimeout(() => {
