@@ -69,6 +69,40 @@ button { font: inherit; cursor: pointer; }
 .hero h1 { font-size: clamp(38px, 5.8vw, 70px); line-height: 1; font-weight: 800; }
 .hero-copy p { color: var(--soft); font-size: 19px; max-width: 56ch; }
 
+/* 3-second explainer: gift -> log -> warm tent, looping */
+.explain { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); margin-bottom: 4px; }
+.ex-step { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--soft); white-space: nowrap; opacity: .62; animation: exStep 4.8s ease-in-out infinite; }
+.ex-step.s2 { animation-delay: 1.2s; } .ex-step.s3 { animation-delay: 2.4s; }
+.ex-ico { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
+.ex-ico svg { width: 100%; height: 100%; }
+@keyframes exStep { 0%, 100% { opacity: .62; color: var(--soft); transform: none; } 8%, 40% { opacity: 1; color: #fff; transform: translateY(-1px); } 52% { opacity: .62; } }
+.ex-step.s1 .ex-ico { animation: coin 4.8s ease-in-out infinite; }
+@keyframes coin { 0%, 100% { transform: none; } 10% { transform: translateY(-4px) rotate(-12deg); } 22% { transform: none; } }
+.ex-step.s2 .ex-ico { animation: logDrop 4.8s 1.2s cubic-bezier(.3,.7,.4,1.4) infinite; }
+@keyframes logDrop { 0%, 100% { transform: none; } 4% { transform: translateY(-10px) rotate(-30deg); } 14% { transform: none; } }
+.ex-step.s3 .ex-ico { animation: glow 4.8s 2.4s ease-in-out infinite; border-radius: 50%; }
+@keyframes glow { 0%, 100% { box-shadow: none; } 10%, 36% { box-shadow: 0 0 18px 4px rgba(255,138,61,.55); } }
+.ex-arrow { width: 22px; height: 2px; background: rgba(255,255,255,.2); position: relative; overflow: hidden; flex: none; border-radius: 1px; }
+.ex-arrow i { position: absolute; inset: 0; background: var(--ember); transform: translateX(-100%); animation: flow 4.8s linear infinite; }
+.ex-arrow + .ex-step + .ex-arrow i { animation-delay: 1.2s; }
+@keyframes flow { 0% { transform: translateX(-100%); } 18% { transform: translateX(100%); } 100% { transform: translateX(100%); } }
+
+/* Mohammed's video bubble */
+.mo-bubble { position: absolute; top: 14px; left: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(11,31,58,.72); color: #fff; font-weight: 700; font-size: 14px; line-height: 1.2; text-align: left; backdrop-filter: blur(6px); transition: transform .15s, background .2s; }
+.mo-bubble:hover { transform: translateY(-1px); background: rgba(11,31,58,.86); }
+.mo-bubble small { display: block; font-weight: 500; font-size: 12px; color: var(--soft); }
+.mo-face { position: relative; width: 56px; height: 56px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px var(--ember); overflow: visible; }
+.mo-face video, .mo-face svg { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: var(--blue-mid); }
+.mo-face::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--ember); animation: ring 2s ease-out infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.45); opacity: 0; } }
+.mo-play { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--ember); display: grid; place-items: center; }
+.mo-play::before { content: ""; margin-left: 2px; border-left: 8px solid var(--night); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+#vdlg { width: min(420px, calc(100vw - 24px)); background: var(--night); }
+#vdlg video { display: block; width: 100%; max-height: calc(100dvh - 120px); background: #000; }
+.vdlg-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 12px 18px; color: #fff; font-weight: 700; }
+.vdlg-head .x { position: static; }
+.v-empty { padding: 40px 24px; color: var(--soft); text-align: center; }
+
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 236px; border-radius: 22px 22px 0 0; overflow: hidden; background: var(--blue); }
 .scene { position: relative; min-width: 0; isolation: isolate; }
 .scene svg.art { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
@@ -252,6 +286,17 @@ dialog[open] { animation: rise .3s ease-out; }
   .split { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
+  .hero .inner { padding-block: 22px 0; }
+  .hero-copy { gap: 10px; padding-bottom: 18px; }
+  .hero h1 { font-size: clamp(30px, 8.4vw, 40px); line-height: 1.02; }
+  .hero-copy p { font-size: 16px; }
+  .explain { gap: 5px; padding: 4px 10px 4px 4px; }
+  .ex-step { font-size: 12px; gap: 4px; }
+  .ex-ico { width: 24px; height: 24px; }
+  .ex-arrow { width: 10px; }
+  .explain { flex-wrap: wrap; border-radius: 18px; row-gap: 4px; }
+  .mo-bubble { top: 10px; left: 10px; padding-right: 12px; font-size: 13px; }
+  .mo-face { width: 44px; height: 44px; }
   .stage { grid-template-columns: 1fr; }
   .thermo { border-inline-start: 0; border-top: 1px solid rgba(255,255,255,.08); grid-template-areas: "read glass" "sub glass" "status glass"; grid-template-columns: 1fr 150px; grid-template-rows: auto auto 1fr; align-items: center; text-align: left; padding: 18px; }
   .thermo .read { font-size: 44px; align-self: end; }
@@ -263,8 +308,13 @@ dialog[open] { animation: rise .3s ease-out; }
   .stage { border-radius: 16px 16px 0 0; }
   .strip { border-radius: 0 0 16px 16px; padding: 18px; }
 }
+@media (max-width: 400px) {
+  .ex-ico { width: 20px; height: 20px; }
+  .ex-step { font-size: 11.5px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .ex-step { opacity: 1; color: #fff; }
 }
 </style>
 
@@ -281,6 +331,13 @@ dialog[open] { animation: rise .3s ease-out; }
 <section class="hero gutter" aria-labelledby="heroH">
   <div class="inner">
     <div class="hero-copy">
+      <div class="explain" role="img" aria-label="How it works: your gift becomes a log on the fire, and the fire warms the tent.">
+        <span class="ex-step s1"><span class="ex-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#ffc08a"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#b84a0e" stroke-width="1.5"/><text x="16" y="21" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="14" fill="#b84a0e">$</text></svg></span>Your gift</span>
+        <span class="ex-arrow" aria-hidden="true"><i></i></span>
+        <span class="ex-step s2"><span class="ex-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#7a4a2a" stroke="#4e2c15" stroke-width="1.5"/><circle cx="16" cy="16" r="7.5" fill="#d9a774"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#b07a48"/><circle cx="16" cy="16" r="1.6" fill="#a8703f"/></svg></span>adds a log</span>
+        <span class="ex-arrow" aria-hidden="true"><i></i></span>
+        <span class="ex-step s3"><span class="ex-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3,28 16,5 29,28" fill="#e7eef8"/><path d="M12 28 Q14 20 16 15 Q18 20 20 28Z" fill="#ff8a3d"/><circle cx="16" cy="22" r="10" fill="#ff8a3d" opacity=".25"/></svg></span>warms the tent</span>
+      </div>
       <h1 id="heroH">Every gift turns up the heat for Mohammed's family.</h1>
       <p id="heroP">Mohammed's family is living in a tent this winter. Help us reach $300 and watch their tent warm up with every gift. Each donation adds a log to the woodpile.</p>
     </div>
@@ -405,6 +462,10 @@ dialog[open] { animation: rise .3s ease-out; }
           <text id="pileMore" x="866" y="380" fill="#ffffff" font-family="Figtree, sans-serif" font-size="16" font-weight="700" text-anchor="end"></text>
         </svg>
         <canvas id="fx" aria-hidden="true"></canvas>
+        <button type="button" class="mo-bubble" id="moBubble" hidden aria-label="Play Mohammed's video message">
+          <span class="mo-face" id="moFace"><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" fill="#2a5ea3"/><circle cx="28" cy="22" r="10" fill="#dfe9f6"/><path d="M10 52 Q12 34 28 34 Q44 34 46 52Z" fill="#dfe9f6"/></svg><span class="mo-play" aria-hidden="true"></span></span>
+          <span>Hear from Mohammed<small id="moLen">Video message</small></span>
+        </button>
         <div class="toast" id="toast" role="status"></div>
         <div class="preview-tag" id="previewTag"></div>
       </div>
@@ -478,6 +539,13 @@ dialog[open] { animation: rise .3s ease-out; }
 
 <div class="gutter"><div class="inner"><p class="sync" id="sync">Loading the latest total from Chuffed.</p></div></div>
 
+<dialog id="vdlg" aria-label="Mohammed's video message">
+  <div class="vdlg-head"><span>A message from Mohammed</span><button class="x" type="button" id="vClose" aria-label="Close video">×</button></div>
+  <video id="moVideo" controls playsinline preload="none"></video>
+  <p class="v-empty" id="vEmpty" hidden>Mohammed's video message will appear here once it's uploaded.</p>
+  <div style="padding:14px 18px 18px"><button class="btn" type="button" id="vDonate" style="width:100%">Add a log to the fire</button></div>
+</dialog>
+
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="dlg-head">
     <h2 id="dlgTitle">Warm Mohammed's tent</h2>
@@ -542,7 +610,8 @@ dialog[open] { animation: rise .3s ease-out; }
     payUrl: 'https://chuffed.org/pay/campaign/019cb7ea-d7f5-710e-b1bb-6197cb1b221b',
     goal: 300,                            // dollars to fully warm the tent
     appealStart: '2026-12-19T00:00:00Z',  // only donations from this moment count
-    refreshMs: 60000                      // how often to check Chuffed in the background
+    refreshMs: 60000,                     // how often to check Chuffed in the background
+    videoUrl: ''                          // Mohammed's video, e.g. 'mohammed.mp4' (leave empty to hide the bubble)
   };
   /* ========================================== */
   const $ = id => document.getElementById(id);
@@ -1055,10 +1124,36 @@ dialog[open] { animation: rise .3s ease-out; }
     $('dName').value = '';
   });
 
+  /* ---------- Mohammed's video bubble ---------- */
+  const vdlg = $('vdlg'), vid = $('moVideo');
+  function setupVideo() {
+    if (!CONFIG.videoUrl) { $('moBubble').hidden = !demo; return; }
+    $('moBubble').hidden = false;
+    // The bubble shows the video itself, muted and looping, like a live face.
+    const face = document.createElement('video');
+    face.src = CONFIG.videoUrl; face.muted = true; face.loop = true; face.playsInline = true; face.preload = 'metadata';
+    face.setAttribute('aria-hidden', 'true');
+    face.addEventListener('loadedmetadata', () => { const s = Math.round(face.duration); if (s) $('moLen').textContent = `${s} second message`; });
+    const svg = $('moFace').querySelector('svg'); svg.replaceWith(face);
+    if (!reduce.matches) face.play().catch(() => {});
+  }
+  $('moBubble').addEventListener('click', () => {
+    if (CONFIG.videoUrl) { if (!vid.src) vid.src = CONFIG.videoUrl; vid.hidden = false; $('vEmpty').hidden = true; }
+    else { vid.hidden = true; $('vEmpty').hidden = false; }
+    vdlg.showModal?.();
+    if (CONFIG.videoUrl) { vid.currentTime = 0; vid.play().catch(() => {}); }
+  });
+  const closeVideo = () => { vid.pause(); vdlg.close(); };
+  $('vClose').addEventListener('click', closeVideo);
+  vdlg.addEventListener('click', e => { if (e.target === vdlg) closeVideo(); });
+  vdlg.addEventListener('close', () => vid.pause());
+  $('vDonate').addEventListener('click', () => { closeVideo(); openDlg(); });
+
   /* ---------- start ---------- */
   $('heroP').textContent = `Mohammed's family is living in a tent this winter. Help us reach ${fmt(S.goal)} and watch their tent warm up with every gift. Each donation adds a log to the woodpile.`;
   buildThermo(); buildLights(); buildJourney(); size(); render(0); startFx();
   refresh(false).then(() => {
+    setupVideo();
     if (live) setInterval(() => { if (!watchT) refresh(true); }, CONFIG.refreshMs);
   });
 })();
