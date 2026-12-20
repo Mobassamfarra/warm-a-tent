@@ -253,6 +253,9 @@ dialog[open] { animation: rise .3s ease-out; }
 .pay-live { display: grid; gap: 16px; justify-items: center; text-align: center; }
 .pay-ill { width: 120px; height: 80px; }
 .pay-note { font-size: 15px; }
+.trust { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #eef7f1; color: #1d5e3b; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.trust svg { width: 16px; height: 18px; flex: none; margin-top: 1px; }
+.trust b { font-weight: 700; }
 .waiting { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--muted); }
 .thanks { text-align: center; display: grid; gap: 10px; justify-items: center; }
 .thanks svg { width: 140px; height: 100px; }
@@ -584,7 +587,7 @@ dialog[open] { animation: rise .3s ease-out; }
     </label>
     <p class="err" id="err1" hidden></p>
     <button class="btn" type="submit" id="go">Continue to payment</button>
-    <p class="fine">Payment is handled by Chuffed.</p>
+    <p class="trust"><svg viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/><path d="M5 8V5.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>You'll pay on <b>chuffed.org</b>, our fundraising platform. This page never sees your card details.</span></p>
   </form>
 
   <div class="dlg-body" id="step2" hidden>
@@ -592,6 +595,7 @@ dialog[open] { animation: rise .3s ease-out; }
       <svg class="pay-ill" viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="10" width="70" height="56" rx="6" fill="#dfe9f6"/><rect x="42" y="18" width="70" height="56" rx="6" fill="#fff" stroke="#2a5ea3" stroke-width="2"/><rect x="42" y="18" width="70" height="12" rx="6" fill="#2a5ea3"/><rect x="52" y="40" width="50" height="6" rx="3" fill="#dfe9f6"/><rect x="52" y="52" width="32" height="10" rx="5" fill="#ff8a3d"/></svg>
       <p class="pay-note" id="payNote">Chuffed's secure form is open in a window on top of this page. Enter <b id="sumAmt">$50</b> there and finish your donation. This page updates by itself.</p>
       <div class="waiting"><span class="spinner" aria-hidden="true"></span> <span id="waitText">Waiting for your donation</span></div>
+      <p class="trust"><svg viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/><path d="M5 8V5.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Check that the address bar shows <b>chuffed.org</b> with a lock. That's where your payment happens, and this page never sees your card details.</span></p>
       <button class="btn" type="button" id="popupBtn" style="width:100%">Open the payment form</button>
     </div>
     <div class="secure" id="demoBox" hidden>
