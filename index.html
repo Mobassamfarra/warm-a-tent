@@ -224,7 +224,7 @@ dialog::backdrop { background: rgba(11,31,58,.62); backdrop-filter: blur(4px); }
 dialog[open] { animation: rise .3s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
 .dlg-head { background: var(--night); color: var(--snow); padding: 22px 24px 20px; display: grid; gap: 4px; position: relative; }
-.dlg-head h2 { font-size: 26px; font-weight: 800; }
+.dlg-head h2 { font-size: 26px; font-weight: 800; line-height: 1.12; padding-right: 44px; }
 .dlg-head p { color: var(--soft); font-size: 15px; }
 .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: var(--snow); font-size: 20px; line-height: 1; }
 .x:hover { background: rgba(255,255,255,.22); }
@@ -1136,6 +1136,7 @@ dialog[open] { animation: rise .3s ease-out; }
     const face = document.createElement('video');
     face.src = CONFIG.videoFace || CONFIG.videoUrl; face.muted = true; face.loop = true; face.playsInline = true; face.autoplay = !reduce.matches;
     face.preload = CONFIG.videoFace ? 'auto' : 'metadata';
+    face.poster = 'mohammed-face.jpg'; // still frame shown before the clip plays (and when motion is reduced)
     face.setAttribute('muted', ''); face.setAttribute('playsinline', ''); face.setAttribute('aria-hidden', 'true');
     const svg = $('moFace').querySelector('svg'); svg.replaceWith(face);
     if (!reduce.matches) face.play().catch(() => {});
