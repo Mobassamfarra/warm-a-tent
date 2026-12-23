@@ -525,11 +525,11 @@ dialog[open] { animation: rise .3s ease-out; }
     <div>
       <div class="sec-head">
         <h2 id="howH">How your gift reaches the tent</h2>
-        <p>You never leave this page. The payment opens in a window on top of it, and the tent updates when you're done.</p>
+        <p>You give on Chuffed's secure form, then Chuffed brings you straight back here to watch your log land.</p>
       </div>
       <ol class="steps">
-        <li><h3>Tap Donate</h3><p>Chuffed's secure form opens in a new window right away, with this page kept open behind it.</p></li>
-        <li><h3>Pay on Chuffed</h3><p>Chuffed runs a quick security check, then you choose your amount and pay. Your receipt arrives by email.</p></li>
+        <li><h3>Tap Donate</h3><p>You go to Chuffed's secure donation form at chuffed.org.</p></li>
+        <li><h3>Pay on Chuffed</h3><p>Choose your amount and pay. Your receipt arrives by email, and Chuffed sends you back here.</p></li>
         <li><h3>Watch the tent warm up</h3><p>Your log lands on the pile, the fire grows and the thermometer rises.</p></li>
       </ol>
     </div>
@@ -621,7 +621,7 @@ dialog[open] { animation: rise .3s ease-out; }
   /* ===== Campaign settings: edit these ===== */
   const CONFIG = {
     campaignId: '019cb7ea-d7f5-710e-b1bb-6197cb1b221b',
-    payUrl: 'https://chuffed.org/pay/campaign/019cb7ea-d7f5-710e-b1bb-6197cb1b221b',
+    payUrl: 'https://chuffed.org/donate/135527-relief-for-mo-bassam-family', // Chuffed's website donation form; its Return URL brings donors back here with ?donated=1
     goal: 600,                            // dollars to fully warm the tent
     appealStart: '2026-12-19T00:00:00Z',  // only donations from this moment count
     refreshMs: 60000,                     // how often to check Chuffed in the background
@@ -1025,10 +1025,11 @@ dialog[open] { animation: rise .3s ease-out; }
   function openDlg() {
     $('err1').hidden = true; impactLine();
     if (!demo) {
-      // Chuffed's form is slow to load, so start loading it the moment the donor clicks.
-      if (!payWin || payWin.closed) openPay(); else { try { payWin.focus(); } catch {} }
-      if (!watchT) startWatching();
-      showStep(2);
+      // Go to Chuffed's website donation form in this tab. Chuffed sends the donor back
+      // here with ?donated=1, and we remember which gifts already existed to spot theirs.
+      try { localStorage.setItem('wt_pending', JSON.stringify({ known: gifts.map(keyOf), at: Date.now() })); } catch {}
+      location.href = CONFIG.payUrl;
+      return;
     } else showStep(1);
     if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
@@ -1126,9 +1127,31 @@ dialog[open] { animation: rise .3s ease-out; }
     pending = { amount: Number(g.amount), name: nameOf(g), base: sumOf(list) - Number(g.amount), count: list.length - 1 };
     $('tyTitle').textContent = pending.name !== 'Anonymous' ? `Thank you, ${pending.name}` : 'Thank you';
     $('tyText').textContent = thanksText(pending.amount);
+    $('watch').textContent = 'Watch your log land';
+    waitingReturn = false;
     if (!dlg.open) dlg.showModal?.();
     showStep(3);
   }
+  // The donor is back from Chuffed: thank them now, then drop their log when their gift reaches the page.
+  function welcomeBack() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('wt_pending') || 'null'); localStorage.removeItem('wt_pending'); } catch {}
+    const fresh = saved && Date.now() - saved.at < 2 * 3600e3;
+    clearInterval(watchT);
+    watchKnown = new Set(fresh ? saved.known : gifts.map(keyOf));
+    watchUntil = Date.now() + 20 * 60 * 1000;
+    watchT = setInterval(checkForGift, viaCopy ? 15000 : 4000);
+    $('tyTitle').textContent = 'Thank you!';
+    $('tyText').textContent = viaCopy
+      ? 'Chuffed has your gift. Your log lands on the fire as soon as it reaches this page, usually within a few minutes. Keep this page open to watch it happen.'
+      : 'Chuffed has your gift. Your log lands on the fire in a moment.';
+    $('watch').textContent = 'Watch for my log';
+    pending = null; waitingReturn = true;
+    showStep(3);
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    checkForGift();
+  }
+  let waitingReturn = false;
   $('popupBtn').addEventListener('click', () => {
     openPay();
     if (!payWin) payWin = window.open(CONFIG.payUrl, '_blank');
@@ -1153,6 +1176,7 @@ dialog[open] { animation: rise .3s ease-out; }
     const name = $('dName').value.trim();
     const p = pending; pending = null;
     dlg.close();
+    if (!p && waitingReturn) return; // still waiting for their gift to reach the page
     if (p) { S.total = p.base; S.count = p.count; setTimeout(() => applyGift(p.amount, p.name, true), 150); }
     else setTimeout(() => applyGift(amount, name), 150);
     $('dName').value = '';
@@ -1192,8 +1216,11 @@ dialog[open] { animation: rise .3s ease-out; }
 
   /* ---------- start ---------- */
   buildThermo(); buildLights(); buildJourney(); size(); render(0); startFx();
+  const returned = new URLSearchParams(location.search).has('donated');
+  if (returned) history.replaceState(null, '', location.pathname + location.hash);
   refresh(false).then(() => {
     setupVideo();
+    if (returned && !demo) welcomeBack();
     if (live) setInterval(() => { if (!watchT) refresh(true); }, CONFIG.refreshMs);
   });
 })();
