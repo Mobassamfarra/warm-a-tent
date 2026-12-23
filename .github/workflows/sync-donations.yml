@@ -1,0 +1,38 @@
+# Copies the campaign's public supporter list from Chuffed into supporters.json
+# every 5 minutes, because Chuffed no longer lets browsers read it from other sites.
+name: Sync donations
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync-donations
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch supporters from Chuffed
+        run: |
+          set -e
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          URL="https://chuffed.org/api/v2/campaigns/019cb7ea-d7f5-710e-b1bb-6197cb1b221b/supporters?limit=100&offset=0"
+          curl -sf --retry 3 -A "$UA" "$URL" -o new.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('new.json'))
+          rows = [{k: r.get(k) for k in ('amount', 'name', 'is_anonymous', 'created_at')} for r in d.get('data', [])]
+          rows = [dict(r, name=None if r['is_anonymous'] else r['name']) for r in rows]
+          json.dump({'data': rows}, open('supporters.json', 'w'), separators=(',', ':'))
+          PY
+          rm new.json
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain supporters.json)" ]; then
+            git config user.name "donation-sync"
+            git config user.email "actions@users.noreply.github.com"
+            git add supporters.json
+            git commit -m "Update supporters"
+            git push
+          fi

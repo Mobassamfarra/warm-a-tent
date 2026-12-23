@@ -890,19 +890,31 @@ dialog[open] { animation: rise .3s ease-out; }
   }
 
   /* ---------- Chuffed ---------- */
+  // Chuffed may refuse browser requests from other sites, so if it does, read the copy
+  // that a GitHub job refreshes every few minutes (supporters.json next to this page).
+  let viaCopy = false;
   async function fetchGifts() {
     const start = new Date(CONFIG.appealStart), out = [];
-    for (let offset = 0; offset < 5000; offset += 50) {
-      const r = await fetch(`https://chuffed.org/api/v2/campaigns/${CONFIG.campaignId}/supporters?limit=50&offset=${offset}`, { cache: 'no-store' });
-      if (!r.ok) throw new Error('Chuffed returned ' + r.status);
-      const j = await r.json(), rows = j.data || [];
-      let older = false;
-      for (const g of rows) { if (new Date(g.created_at) < start) { older = true; break; } out.push(g); }
-      if (older || rows.length < 50) break;
+    if (!viaCopy) {
+      try {
+        for (let offset = 0; offset < 5000; offset += 50) {
+          const r = await fetch(`https://chuffed.org/api/v2/campaigns/${CONFIG.campaignId}/supporters?limit=50&offset=${offset}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error('Chuffed returned ' + r.status);
+          const j = await r.json(), rows = j.data || [];
+          let older = false;
+          for (const g of rows) { if (new Date(g.created_at) < start) { older = true; break; } out.push(g); }
+          if (older || rows.length < 50) break;
+        }
+        return out;
+      } catch (e) { viaCopy = true; out.length = 0; }
     }
+    const r = await fetch('supporters.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('No copy of the supporter list');
+    const rows = (await r.json()).data || [];
+    for (const g of rows) { if (new Date(g.created_at) < start) break; out.push(g); }
     return out;
   }
-  function setSync() { $('sync').textContent = 'Total updated from Chuffed at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.'; }
+  function setSync() { $('sync').textContent = viaCopy ? 'Total from Chuffed, refreshed every few minutes.' : 'Total updated from Chuffed at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.'; }
   function seedDemo() {
     demo = true;
     S.total = 165; S.count = 6; shown = 165;
@@ -1081,7 +1093,7 @@ dialog[open] { animation: rise .3s ease-out; }
     const t0 = Date.now();
     const tick = () => {
       const s = Math.round((Date.now() - t0) / 1000);
-      $('waitText').textContent = s < 60 ? `Chuffed's form is loading (${s}s)` : 'Waiting for your donation';
+      $('waitText').textContent = s < 60 ? `Chuffed's form is loading (${s}s)` : (viaCopy ? 'Waiting for your donation. It can take a few minutes to show here.' : 'Waiting for your donation');
       if (s >= 60) clearInterval(waitTimer);
     };
     tick(); waitTimer = setInterval(tick, 1000);
