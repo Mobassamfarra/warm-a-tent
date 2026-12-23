@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Help Mohammed's family stay warm this winter and watch their tent warm up with every gift.">
-<link rel="preconnect" href="https://chuffed.org">
+<link rel="preconnect" href="https://warm-a-tent-live.warm-a-tent-live.workers.dev" crossorigin>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -625,6 +625,8 @@ dialog[open] { animation: rise .3s ease-out; }
     goal: 600,                            // dollars to fully warm the tent
     appealStart: '2026-12-19T00:00:00Z',  // only donations from this moment count
     refreshMs: 60000,                     // how often to check Chuffed in the background
+    liveUrl: 'https://warm-a-tent-live.warm-a-tent-live.workers.dev/supporters',             // Cloudflare Worker that reads Chuffed live (see worker/worker.js)
+    perUsd: { eur: 0.92, gbp: 0.79, aud: 1.55, cad: 1.39, nzd: 1.72 }, // fallback rates when the live feed is down
     videoUrl: 'mohammed.mp4',             // Mohammed's full video message (leave empty to hide the bubble)
     videoFace: 'mohammed-face.mp4',       // small muted face clip that loops inside the bubble
     videoPoster: 'mohammed-poster.jpg'
@@ -641,7 +643,9 @@ dialog[open] { animation: rise .3s ease-out; }
   const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',') + ')'; };
   const keyOf = g => g.created_at + '|' + g.amount + '|' + (g.name || '');
   const nameOf = g => (g.is_anonymous || !g.name) ? 'Anonymous' : g.name;
-  const sumOf = list => list.reduce((a, g) => a + (Number(g.amount) || 0), 0);
+  // Gifts can be in euros or other currencies; count everything in US dollars.
+  const usdOf = g => g.usd != null ? Number(g.usd) : (Number(g.amount) || 0) / (CONFIG.perUsd[String(g.currency || 'usd').toLowerCase()] || 1);
+  const sumOf = list => list.reduce((a, g) => a + usdOf(g), 0);
   const ago = iso => {
     const s = (Date.now() - new Date(iso)) / 1000;
     if (s < 90) return 'Just now';
@@ -886,28 +890,25 @@ dialog[open] { animation: rise .3s ease-out; }
   function renderFeed(flashFirst) {
     feed.innerHTML = '';
     if (!gifts.length) { feed.innerHTML = '<li style="display:block;color:var(--muted)">No gifts yet. Be the first to add a log to the fire.</li>'; return; }
-    gifts.slice(0, 6).reverse().forEach((g, i, arr) => addFeed(nameOf(g), Number(g.amount), flashFirst && i === arr.length - 1, ago(g.created_at)));
+    gifts.slice(0, 6).reverse().forEach((g, i, arr) => addFeed(nameOf(g), usdOf(g), flashFirst && i === arr.length - 1, ago(g.created_at)));
   }
 
   /* ---------- Chuffed ---------- */
-  // Chuffed may refuse browser requests from other sites, so if it does, read the copy
-  // that a GitHub job refreshes every few minutes (supporters.json next to this page).
+  // Chuffed refuses browser requests from other sites, so the page reads it through a small
+  // Cloudflare Worker (live, seconds old). If that is down, it reads the copy a GitHub job
+  // saves next to this page (supporters.json).
   let viaCopy = false;
   async function fetchGifts() {
     const start = new Date(CONFIG.appealStart), out = [];
-    if (!viaCopy) {
-      try {
-        for (let offset = 0; offset < 5000; offset += 50) {
-          const r = await fetch(`https://chuffed.org/api/v2/campaigns/${CONFIG.campaignId}/supporters?limit=50&offset=${offset}`, { cache: 'no-store' });
-          if (!r.ok) throw new Error('Chuffed returned ' + r.status);
-          const j = await r.json(), rows = j.data || [];
-          let older = false;
-          for (const g of rows) { if (new Date(g.created_at) < start) { older = true; break; } out.push(g); }
-          if (older || rows.length < 50) break;
-        }
-        return out;
-      } catch (e) { viaCopy = true; out.length = 0; }
-    }
+    try {
+      if (!/^https:/.test(CONFIG.liveUrl)) throw new Error('No live feed set');
+      const r = await fetch(CONFIG.liveUrl + '?since=' + encodeURIComponent(CONFIG.appealStart), { cache: 'no-store' });
+      if (!r.ok) throw new Error('Live feed returned ' + r.status);
+      const rows = (await r.json()).data || [];
+      for (const g of rows) { if (new Date(g.created_at) < start) break; out.push(g); }
+      viaCopy = false;
+      return out;
+    } catch (e) { viaCopy = true; }
     const r = await fetch('supporters.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('No copy of the supporter list');
     const rows = (await r.json()).data || [];
@@ -934,8 +935,8 @@ dialog[open] { animation: rise .3s ease-out; }
       const total = sumOf(list);
       if (announce && fresh.length && total > S.total) {
         const g = fresh[0];
-        S.total = total - Number(g.amount); S.count = list.length - 1;
-        applyGift(Number(g.amount), nameOf(g), true);
+        S.total = total - usdOf(g); S.count = list.length - 1;
+        applyGift(usdOf(g), nameOf(g), true);
       } else {
         S.total = total; S.count = list.length;
         $('fLogs').textContent = S.count; setPile(S.count, false);
@@ -1124,7 +1125,7 @@ dialog[open] { animation: rise .3s ease-out; }
     try { window.focus(); } catch {}
     const g = fresh[0];
     gifts = list; setSync();
-    pending = { amount: Number(g.amount), name: nameOf(g), base: sumOf(list) - Number(g.amount), count: list.length - 1 };
+    pending = { amount: usdOf(g), name: nameOf(g), base: sumOf(list) - usdOf(g), count: list.length - 1 };
     $('tyTitle').textContent = pending.name !== 'Anonymous' ? `Thank you, ${pending.name}` : 'Thank you';
     $('tyText').textContent = thanksText(pending.amount);
     $('watch').textContent = 'Watch your log land';
@@ -1225,6 +1226,5 @@ dialog[open] { animation: rise .3s ease-out; }
   });
 })();
 </script>
-
 </body>
 </html>

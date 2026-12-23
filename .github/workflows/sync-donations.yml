@@ -22,7 +22,7 @@ jobs:
           python3 - <<'PY'
           import json
           d = json.load(open('new.json'))
-          rows = [{k: r.get(k) for k in ('amount', 'name', 'is_anonymous', 'created_at')} for r in d.get('data', [])]
+          rows = [{k: r.get(k) for k in ('amount', 'currency', 'name', 'is_anonymous', 'created_at')} for r in d.get('data', [])]
           rows = [dict(r, name=None if r['is_anonymous'] else r['name']) for r in rows]
           json.dump({'data': rows}, open('supporters.json', 'w'), separators=(',', ':'))
           PY
